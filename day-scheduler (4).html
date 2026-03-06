@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkPlan Pro — Daily Schedule Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --navy:#0d1b2a;--navy2:#1b2d40;
+  --gold:#c9a84c;--gold-light:#e8c96a;--gold-pale:#f5edd8;
+  --white:#f8f7f4;--off-white:#ede9e1;
+  --text:#1a1a2e;--text-mid:#3d4a5c;--text-light:#6b7a8d;
+  --border:#d4cfc5;--border-dark:#b8b2a7;
+  --green:#2d6a4f;--red:#a4262c;--amber:#b5600a;
+  --purple:#5b3f8a;--teal:#1a6672;
+  --row-alt:#f2efe9;
+  --shadow:0 2px 12px rgba(13,27,42,0.08);
+}
+body{font-family:'Source Sans 3',sans-serif;background:var(--off-white);color:var(--text);min-height:100vh;font-size:14px;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(13,27,42,.03) 39px,rgba(13,27,42,.03) 40px),
+  repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(13,27,42,.03) 39px,rgba(13,27,42,.03) 40px);}
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:0 24px 60px;}
+
+/* NAV */
+.top-bar{background:var(--navy);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,.3);}
+.top-bar-l{display:flex;align-items:center;gap:14px;}
+.brand-mark{width:30px;height:30px;border:2px solid var(--gold);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:var(--gold);}
+.brand-name{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;color:var(--white);}
+.brand-tag{font-size:10px;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;padding:2px 8px;border:1px solid rgba(201,168,76,.45);border-radius:2px;}
+.top-bar-r{display:flex;align-items:center;gap:14px;}
+.live-time{font-size:12px;color:rgba(248,247,244,.55);}
+.live-time span{color:var(--gold-light);font-weight:600;font-size:13px;}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#4caf50;box-shadow:0 0 6px #4caf50;animation:pulse 2s infinite;}
+.sync-dot.off{background:#888;box-shadow:none;animation:none;}
+.sync-label{font-size:11px;color:rgba(248,247,244,.5);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sheets-btn{background:rgba(201,168,76,.18);border:1px solid rgba(201,168,76,.45);color:var(--gold-light);font-family:'Source Sans 3',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 13px;border-radius:3px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .15s;}
+.sheets-btn:hover{background:rgba(201,168,76,.32);}
+
+/* PAGE HEADER */
+.page-header{padding:34px 0 26px;border-bottom:2px solid var(--border);margin-bottom:28px;display:flex;align-items:flex-end;justify-content:space-between;}
+.page-header h2{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:var(--navy);letter-spacing:-.5px;}
+.page-header .sub{font-size:13px;color:var(--text-light);margin-top:6px;}
+.date-block{text-align:right;}
+.date-block .d1{font-family:'Playfair Display',serif;font-size:21px;font-weight:600;color:var(--navy);}
+.date-block .d2{font-size:11px;color:var(--text-light);text-transform:uppercase;letter-spacing:.12em;margin-top:3px;}
+.gold-rule{height:2px;background:linear-gradient(90deg,var(--gold),var(--gold-light),transparent);margin-bottom:26px;}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:4px;box-shadow:var(--shadow);margin-bottom:20px;overflow:hidden;}
+.card-hd{background:var(--navy);padding:13px 20px;display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-family:'Playfair Display',serif;font-size:13px;font-weight:600;color:var(--gold-pale);letter-spacing:.07em;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+.card-title::before{content:'';width:3px;height:14px;background:var(--gold);border-radius:1px;display:inline-block;}
+.card-body{padding:20px;}
+
+/* FIELDS */
+.fl{font-size:11px;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;display:block;}
+.fi{width:100%;border:1px solid var(--border-dark);border-radius:3px;font-family:'Source Sans 3',sans-serif;font-size:13px;color:var(--text);background:var(--white);padding:9px 12px;outline:none;transition:border-color .15s,box-shadow .15s;}
+.fi:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(13,27,42,.09);}
+.fi::placeholder{color:#bbb;}
+select.fi{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7a8d' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+
+/* PEOPLE */
+.people-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;min-height:36px;}
+.person-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:20px;font-size:12px;font-weight:600;border:2px solid transparent;transition:all .15s;}
+.person-chip .pc-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.person-chip .pc-remove{font-size:10px;opacity:.6;margin-left:2px;cursor:pointer;}
+.person-chip .pc-remove:hover{opacity:1;}
+.add-person-row{display:flex;gap:8px;align-items:center;}
+.add-person-row .fi{flex:1;}
+.color-pick{width:36px;height:36px;border:1px solid var(--border-dark);border-radius:3px;padding:3px;cursor:pointer;background:var(--white);}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px;}
+.kpi-card{background:var(--white);border:1px solid var(--border);border-top:3px solid var(--navy);border-radius:3px;padding:14px 16px;box-shadow:var(--shadow);}
+.kpi-card:nth-child(2){border-top-color:var(--green);}
+.kpi-card:nth-child(3){border-top-color:var(--gold);}
+.kpi-card:nth-child(4){border-top-color:var(--red);}
+.kpi-card:nth-child(5){border-top-color:var(--purple);}
+.kpi-v{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:var(--navy);line-height:1;margin-bottom:5px;}
+.kpi-card:nth-child(2) .kpi-v{color:var(--green);}
+.kpi-card:nth-child(3) .kpi-v{color:var(--amber);}
+.kpi-card:nth-child(4) .kpi-v{color:var(--red);}
+.kpi-card:nth-child(5) .kpi-v{color:var(--purple);}
+.kpi-l{font-size:10px;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:.1em;}
+
+/* TABS */
+.tab-bar{display:flex;border-bottom:2px solid var(--border);margin-bottom:20px;}
+.tab-btn{font-family:'Source Sans 3',sans-serif;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:10px 20px;border:none;background:none;cursor:pointer;color:var(--text-light);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--gold);}
+.tab-btn:hover:not(.active){color:var(--text-mid);}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;}
+.filter-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border:2px solid var(--border-dark);background:transparent;color:var(--text-light);transition:all .15s;}
+.filter-chip.active{border-color:transparent;color:#fff;}
+.filter-chip .fc-dot{width:8px;height:8px;border-radius:50%;}
+
+/* FORM GRID */
+.form-grid{display:grid;grid-template-columns:140px 110px 160px 1fr 130px 160px auto;gap:12px;align-items:end;}
+
+/* BUTTONS */
+.btn{font-family:'Source Sans 3',sans-serif;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:10px 20px;border-radius:3px;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;}
+.btn-primary{background:var(--navy);color:var(--gold-pale);border:1px solid var(--navy);}
+.btn-primary:hover{background:var(--navy2);}
+.btn-green{background:var(--green);color:#fff;}
+.btn-green:hover{background:#245540;box-shadow:0 4px 14px rgba(45,106,79,.3);}
+.btn-outline{background:transparent;color:var(--text-mid);border:1px solid var(--border-dark);}
+.btn-outline:hover{border-color:var(--navy);color:var(--navy);}
+.btn-danger{background:transparent;color:var(--red);border:1px solid rgba(164,38,44,.35);}
+.btn-danger:hover{background:rgba(164,38,44,.06);border-color:var(--red);}
+.btn-sm{padding:6px 14px;font-size:11px;}
+
+/* TABLE */
+.schedule-table{width:100%;border-collapse:collapse;font-size:13px;}
+.schedule-table thead th{background:var(--navy);color:var(--gold-pale);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:11px 13px;text-align:left;border-bottom:2px solid var(--gold);}
+.schedule-table tbody tr{border-bottom:1px solid var(--border);transition:background .1s;animation:rowIn .22s ease;}
+@keyframes rowIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.schedule-table tbody tr:nth-child(even){background:var(--row-alt);}
+.schedule-table tbody tr:hover{background:#e8e3d8;}
+.schedule-table tbody tr.done-row{opacity:.5;}
+.schedule-table tbody tr.done-row .tn{text-decoration:line-through;color:var(--text-light);}
+.schedule-table td{padding:9px 13px;vertical-align:middle;}
+.tc{font-weight:600;color:var(--navy);white-space:nowrap;font-size:12px;}
+.dc{color:var(--text-light);font-size:11.5px;white-space:nowrap;}
+.tn{font-size:13px;}
+
+.pp{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:2px;}
+.pp.high{background:#fdf0f0;color:var(--red);border:1px solid rgba(164,38,44,.22);}
+.pp.medium{background:#fef6ec;color:var(--amber);border:1px solid rgba(181,96,10,.22);}
+.pp.low{background:#edf7f1;color:var(--green);border:1px solid rgba(45,106,79,.22);}
+
+.sp{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:2px;}
+.sp.pending{background:#f4f3f0;color:var(--text-light);border:1px solid var(--border-dark);}
+.sp.done{background:#edf7f1;color:var(--green);border:1px solid rgba(45,106,79,.3);}
+
+.person-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+.person-badge .pb-dot{width:7px;height:7px;border-radius:50%;}
+
+.chk{width:17px;height:17px;border:2px solid var(--border-dark);border-radius:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:10px;}
+.chk.on{background:var(--green);border-color:var(--green);color:white;}
+.icon-btn{background:none;border:1px solid transparent;color:var(--text-light);cursor:pointer;padding:4px 8px;border-radius:3px;font-size:13px;line-height:1;transition:all .15s;}
+.icon-btn:hover{color:var(--red);border-color:rgba(164,38,44,.3);background:rgba(164,38,44,.05);}
+
+.empty-state{text-align:center;padding:54px 24px;color:var(--text-light);}
+.empty-state .ei{font-size:34px;margin-bottom:14px;opacity:.45;}
+.empty-state p{font-size:13px;line-height:1.9;}
+
+.action-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 20px;background:#f0ece4;border-top:1px solid var(--border);}
+.ab-l{display:flex;gap:10px;flex:1;flex-wrap:wrap;}
+.ab-r{display:flex;gap:10px;}
+
+/* STATUS */
+.status-banner{display:none;align-items:center;gap:10px;padding:12px 18px;font-size:13px;font-weight:500;border-radius:3px;margin:0 16px 16px;}
+.status-banner.show{display:flex;}
+.status-banner.loading{background:#eef2fb;color:#2c4a8a;border:1px solid #b6c8f0;}
+.status-banner.success{background:#edf7f1;color:var(--green);border:1px solid rgba(45,106,79,.3);}
+.status-banner.error{background:#fdf0f0;color:var(--red);border:1px solid rgba(164,38,44,.25);}
+.spinner{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .75s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* PERSON SUMMARY */
+.person-summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+.person-summary-card{background:var(--white);border:1px solid var(--border);border-radius:4px;padding:16px;box-shadow:var(--shadow);border-left:4px solid #ccc;}
+.psc-name{font-family:'Playfair Display',serif;font-size:15px;font-weight:600;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.psc-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.psc-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.psc-stat{text-align:center;background:var(--off-white);border-radius:3px;padding:8px 4px;}
+.psc-sv{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--navy);}
+.psc-sl{font-size:9px;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:.08em;margin-top:2px;}
+.psc-prog-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:8px;}
+.psc-prog-fill{height:100%;border-radius:3px;transition:width .4s ease;}
+.psc-prog-label{display:flex;justify-content:space-between;font-size:10px;color:var(--text-light);margin-top:3px;}
+
+/* INVOICE */
+.inv-select{font-family:'Source Sans 3',sans-serif;font-size:11px;font-weight:700;letter-spacing:.06em;border-radius:2px;cursor:pointer;padding:4px 10px;outline:none;appearance:none;text-transform:uppercase;}
+.inv-select.generated{background:#edf7f1;color:var(--green);border:1px solid rgba(45,106,79,.3);}
+.inv-select.not-generated{background:#fef6ec;color:var(--amber);border:1px solid rgba(181,96,10,.25);}
+
+/* REMARKS PILL */
+.remarks-pill{display:inline-block;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--text-mid);background:var(--off-white);border:1px solid var(--border);border-radius:3px;padding:2px 8px;cursor:help;vertical-align:middle;}
+.no-remarks{font-size:11px;color:var(--border-dark);font-style:italic;}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(13,27,42,.72);z-index:400;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--white);border-radius:6px;box-shadow:0 24px 64px rgba(0,0,0,.4);overflow:hidden;animation:modalIn .2s ease;}
+@keyframes modalIn{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+.modal-hd{background:var(--navy);padding:15px 20px;display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-family:'Playfair Display',serif;font-size:14px;color:var(--gold-pale);font-weight:600;}
+.modal-close{background:none;border:none;color:rgba(248,247,244,.5);cursor:pointer;font-size:18px;line-height:1;}
+.modal-close:hover{color:var(--gold-light);}
+.modal-body{padding:22px;}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px;background:#f5f2ec;border-top:1px solid var(--border);}
+
+/* REMARKS textarea */
+.remarks-textarea{width:100%;border:1px solid var(--border-dark);border-radius:3px;font-family:'Source Sans 3',sans-serif;font-size:13px;color:var(--text);background:var(--white);padding:10px 12px;outline:none;resize:vertical;min-height:90px;transition:border-color .15s;}
+.remarks-textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(13,27,42,.09);}
+.remarks-task-name{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:16px;padding:10px 12px;background:var(--off-white);border-radius:3px;border-left:3px solid var(--gold);}
+
+/* SHEETS MODAL specific */
+.sheets-url-row{display:flex;gap:10px;align-items:flex-end;margin-bottom:8px;}
+.sheets-url-row .fi{flex:1;}
+.help-box{font-size:12px;color:var(--text-light);line-height:1.85;padding:12px 14px;background:#f0ece4;border-left:3px solid var(--gold);border-radius:0 3px 3px 0;margin-bottom:12px;}
+.help-box strong{color:var(--navy);}
+.script-block{background:var(--navy);border-radius:4px;padding:14px 16px;position:relative;margin-top:10px;}
+.script-block pre{font-family:'Courier New',monospace;font-size:10.5px;color:#a8d8a8;line-height:1.65;white-space:pre-wrap;word-break:break-all;padding-right:60px;}
+.copy-btn{position:absolute;top:10px;right:10px;background:var(--gold);color:var(--navy);border:none;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:3px;cursor:pointer;}
+.copy-btn:hover{opacity:.85;}
+.copy-btn.copied{background:var(--green);color:#fff;}
+
+footer{text-align:center;padding:28px 0 0;font-size:11px;color:var(--text-light);letter-spacing:.06em;border-top:1px solid var(--border);margin-top:8px;}
+footer span{color:var(--gold);}
+
+@media(max-width:900px){
+  .form-grid{grid-template-columns:1fr 1fr 1fr;}
+  .kpi-row{grid-template-columns:1fr 1fr 1fr;}
+}
+@media(max-width:500px){
+  .kpi-row{grid-template-columns:1fr 1fr;}
+  .form-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- Hidden iframe — form POSTs target this so page doesn't navigate -->
+<iframe id="sync-frame" name="sync-frame" style="display:none"></iframe>
+
+<!-- ── REMARKS MODAL ────────────────────────────────────────────── -->
+<div class="modal-overlay" id="remarksOverlay">
+  <div class="modal-box" style="width:480px;max-width:94vw;">
+    <div class="modal-hd">
+      <div class="modal-title">✔ Task Completed — Add Remarks</div>
+      <button class="modal-close" onclick="cancelRemarks()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:11px;color:var(--text-light);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Task</div>
+      <div class="remarks-task-name" id="remarksTaskName">—</div>
+      <label class="fl" style="margin-bottom:6px">Completion Remarks</label>
+      <textarea class="remarks-textarea" id="remarksInput" placeholder="Describe what was done, outcome, or any follow-up notes…"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm" onclick="cancelRemarks()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveRemarks()">Save &amp; Complete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SHEETS SETUP MODAL ───────────────────────────────────────── -->
+<div class="modal-overlay" id="sheetsOverlay">
+  <div class="modal-box" style="width:580px;max-width:94vw;max-height:88vh;overflow-y:auto;">
+    <div class="modal-hd">
+      <div class="modal-title">⚙ Google Sheets — Setup</div>
+      <button class="modal-close" onclick="closeSheetsModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="sheets-url-row">
+        <div style="flex:1">
+          <label class="fl">Apps Script Web App URL</label>
+          <input class="fi" type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/…/exec" />
+        </div>
+        <button class="btn btn-primary" onclick="connectSheets()">✔ Save URL</button>
+      </div>
+      <div id="urlMsg" style="font-size:12px;min-height:18px;margin-bottom:14px;"></div>
+
+      <div class="help-box">
+        <strong>One-time setup (do this once):</strong><br>
+        1. Open your Google Sheet → <strong>Extensions → Apps Script</strong><br>
+        2. Delete all existing code, paste the script below, click <strong>Save (💾)</strong><br>
+        3. Click <strong>Deploy → New Deployment</strong> → select type <strong>Web App</strong><br>
+        4. Set <em>Execute as:</em> <strong>Me</strong> &nbsp;|&nbsp; <em>Who has access:</em> <strong>Anyone</strong><br>
+        5. Click <strong>Deploy</strong>, authorise, copy the Web App URL<br>
+        6. Paste the URL above and click <strong>Save URL</strong>
+      </div>
+
+      <button class="btn btn-outline btn-sm" id="scriptToggleBtn" onclick="toggleScript()" style="margin-bottom:10px">▶ Show Apps Script Code</button>
+      <div id="scriptBlock" style="display:none">
+        <div class="script-block">
+          <button class="copy-btn" id="copyBtn" onclick="copyScript()">Copy</button>
+          <pre id="scriptCode">// WorkPlan Pro — Google Apps Script
+// ─────────────────────────────────────────────────────────────────
+// SETUP: Extensions → Apps Script → paste ALL of this → Save (💾)
+//        Deploy → New Deployment → Web App
+//        Execute as: Me   |   Who has access: Anyone
+//        Copy the Web App URL → paste in the Sheets Setup modal
+// ─────────────────────────────────────────────────────────────────
+
+function doPost(e) {
+  try {
+    // fetch with Content-Type:'text/plain' puts body in e.postData.contents
+    var raw  = (e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    var data = JSON.parse(raw);
+    writeToSheet(data);
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'ok' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', msg: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// ── writeToSheet ───────────────────────────────────────────────────
+function writeToSheet(data) {
+  var ss    = SpreadsheetApp.getActiveSpreadsheet();
+  var sName = data.sheetName || 'Schedule';
+
+  /* ── Schedule tab ─────────────────────────────────────────────── */
+  var sh = ss.getSheetByName(sName) || ss.insertSheet(sName);
+  sh.clearContents();
+
+  var headers = [[
+    'Start Date', 'Start Time', 'End Time', 'Exp. Completion Time',
+    'Task / Activity', 'Priority', 'Status', 'Assigned To',
+    'Assigned At', 'Completed At', 'Remarks', 'Invoice Status'
+  ]];
+  sh.getRange(1, 1, 1, 12)
+    .setValues(headers)
+    .setBackground('#0d1b2a')
+    .setFontColor('#f5edd8')
+    .setFontWeight('bold');
+
+  if (data.tasks && data.tasks.length > 0) {
+    sh.getRange(2, 1, data.tasks.length, 12).setValues(data.tasks);
+  }
+  sh.setFrozenRows(1);
+  sh.autoResizeColumns(1, 12);
+
+  /* ── Dashboard tab ────────────────────────────────────────────── */
+  var db = ss.getSheetByName('Dashboard') || ss.insertSheet('Dashboard');
+  db.clearContents();
+  db.clearFormats();
+
+  var rows   = data.tasks || [];
+  var today  = data.today || Utilities.formatDate(
+                  new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy');
+  var total  = rows.length;
+  var done   = rows.filter(function(r){ return r[6] === 'Completed'; }).length;
+  var high   = rows.filter(function(r){ return r[5] === 'High'; }).length;
+  var invGen = rows.filter(function(r){ return r[11] === 'Generated'; }).length;
+  var rate   = total > 0 ? Math.round(done / total * 100) : 0;
+
+  // Person breakdown
+  var pMap = {};
+  rows.forEach(function(r) {
+    var p = r[7] || 'Unassigned';
+    if (!pMap[p]) pMap[p] = { total: 0, done: 0 };
+    pMap[p].total++;
+    if (r[6] === 'Completed') pMap[p].done++;
+  });
+
+  // Title
+  db.getRange(1, 1, 1, 6).merge()
+    .setValue('WorkPlan Pro — Dashboard')
+    .setBackground('#0d1b2a').setFontColor('#f5edd8')
+    .setFontSize(16).setFontWeight('bold');
+  db.getRange(2, 1).setValue('Last synced: ' + today)
+    .setFontColor('#888888').setFontSize(11);
+
+  // KPIs
+  db.getRange(4, 1, 1, 5)
+    .setValues([['Total Tasks','Completed','High Priority','Invoice Generated','Completion %']])
+    .setBackground('#1b2d40').setFontColor('#e8c96a').setFontWeight('bold');
+  db.getRange(5, 1, 1, 5)
+    .setValues([[total, done, high, invGen, rate + '%']])
+    .setFontSize(20).setFontWeight('bold').setBackground('#f5edd8');
+
+  // Person summary
+  var pr = 8;
+  db.getRange(pr, 1).setValue('Person-wise Summary')
+    .setFontWeight('bold').setFontSize(13);
+  pr++;
+  db.getRange(pr, 1, 1, 4)
+    .setValues([['Person', 'Total', 'Completed', 'Completion %']])
+    .setBackground('#0d1b2a').setFontColor('#f5edd8').setFontWeight('bold');
+  pr++;
+  var names = Object.keys(pMap);
+  if (names.length > 0) {
+    var pRows = names.map(function(n) {
+      var d   = pMap[n];
+      var pct = d.total > 0 ? Math.round(d.done / d.total * 100) : 0;
+      return [n, d.total, d.done, pct + '%'];
+    });
+    db.getRange(pr, 1, pRows.length, 4).setValues(pRows);
+    for (var i = 0; i < pRows.length; i++) {
+      db.getRange(pr + i, 1, 1, 4)
+        .setBackground(i % 2 === 0 ? '#f8f7f4' : '#ede9e1');
+    }
+  }
+  db.setFrozenRows(1);
+  db.autoResizeColumns(1, 6);
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOP BAR ──────────────────────────────────────────────────── -->
+<div class="top-bar">
+  <div class="top-bar-l">
+    <div class="brand-mark">W</div>
+    <div class="brand-name">WorkPlan Pro</div>
+    <div class="brand-tag">Enterprise</div>
+  </div>
+  <div class="top-bar-r">
+    <button class="sheets-btn" onclick="openSheetsModal()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
+        <path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      ⚙ Sheets Setup
+    </button>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="sync-dot off" id="syncDot"></div>
+      <span class="sync-label" id="syncLabel">Not connected</span>
+    </div>
+    <div class="live-time">Session: <span id="liveTime">—</span></div>
+  </div>
+</div>
+
+<!-- ── MAIN CONTENT ─────────────────────────────────────────────── -->
+<div class="wrap">
+
+  <div class="page-header">
+    <div>
+      <h2>Daily Work Schedule</h2>
+      <div class="sub">Plan · Assign · Track · Sync to Google Sheets</div>
+    </div>
+    <div class="date-block">
+      <div class="d1" id="dateMain">—</div>
+      <div class="d2" id="dateSub">—</div>
+    </div>
+  </div>
+  <div class="gold-rule"></div>
+
+  <!-- KPI -->
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-v" id="s1">0</div><div class="kpi-l">Total Tasks</div></div>
+    <div class="kpi-card"><div class="kpi-v" id="s2">0</div><div class="kpi-l">Completed</div></div>
+    <div class="kpi-card"><div class="kpi-v" id="s3">0h</div><div class="kpi-l">Time Scheduled</div></div>
+    <div class="kpi-card"><div class="kpi-v" id="s4">0</div><div class="kpi-l">High Priority</div></div>
+    <div class="kpi-card"><div class="kpi-v" id="s5">0</div><div class="kpi-l">Team Members</div></div>
+  </div>
+
+  <!-- TEAM MEMBERS -->
+  <div class="card">
+    <div class="card-hd"><div class="card-title">Team Members</div></div>
+    <div class="card-body">
+      <div class="people-list" id="peopleList"></div>
+      <div class="add-person-row">
+        <input class="fi" type="text" id="personName" placeholder="Add team member name…" style="max-width:260px"/>
+        <input class="color-pick" type="color" id="personColor" value="#0d1b2a" title="Pick colour"/>
+        <button class="btn btn-primary btn-sm" onclick="addPerson()">+ Add Member</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD TASK -->
+  <div class="card">
+    <div class="card-hd"><div class="card-title">Add New Task</div></div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div>
+          <label class="fl">Start Date</label>
+          <input class="fi" type="date" id="startDate"/>
+        </div>
+        <div>
+          <label class="fl">Start Time</label>
+          <input class="fi" type="time" id="startTime" value="09:00"/>
+        </div>
+        <div>
+          <label class="fl">Exp. Completion Time</label>
+          <select class="fi" id="duration">
+            <option value="15">15 min</option>
+            <option value="30" selected>30 min</option>
+            <option value="45">45 min</option>
+            <option value="60">1 hour</option>
+            <option value="90">1.5 hrs</option>
+            <option value="120">2 hours</option>
+            <option value="180">3 hours</option>
+            <option value="1440">1 Day</option>
+            <option value="10080">1 Week</option>
+            <option value="21600">15 Days</option>
+            <option value="43200">1 Month</option>
+          </select>
+        </div>
+        <div>
+          <label class="fl">Task / Activity</label>
+          <input class="fi" type="text" id="taskTitle" placeholder="e.g. Client call, budget review, report…"/>
+        </div>
+        <div>
+          <label class="fl">Priority</label>
+          <select class="fi" id="priority">
+            <option value="high">High</option>
+            <option value="medium" selected>Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+        <div>
+          <label class="fl">Assign To</label>
+          <select class="fi" id="assignTo">
+            <option value="">— Unassigned —</option>
+          </select>
+        </div>
+        <div style="padding-top:20px">
+          <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="addTask()">+ Add Task</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE CARD -->
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">Schedule</div>
+      <div style="font-size:11px;color:rgba(245,237,216,.5);letter-spacing:.07em" id="entryCount">0 ENTRIES</div>
+    </div>
+    <div class="card-body" style="padding:16px 20px 0">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="setTab('all',this)">All Tasks</button>
+        <button class="tab-btn" onclick="setTab('person',this)">By Person</button>
+        <button class="tab-btn" onclick="setTab('priority',this)">By Priority</button>
+        <button class="tab-btn" onclick="setTab('invoice',this)">🧾 Invoice</button>
+      </div>
+      <div class="filter-bar" id="filterBar" style="display:none"></div>
+    </div>
+    <div>
+      <div id="tableWrap"></div>
+      <div class="action-bar">
+        <div class="ab-l">
+          <button class="btn btn-green" onclick="saveToSheets()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" fill="white" fill-opacity="0.18"/><path d="M8 8h8M8 12h8M8 16h5" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+            Sync to Google Sheets
+          </button>
+          <button class="btn btn-outline" onclick="exportCSV()">↓ Export CSV</button>
+        </div>
+        <div class="ab-r">
+          <button class="btn btn-outline" onclick="clearDone()">✓ Clear Completed</button>
+          <button class="btn btn-danger" onclick="clearAll()">✕ Clear All</button>
+        </div>
+      </div>
+      <div id="statusBanner" class="status-banner"></div>
+    </div>
+  </div>
+
+  <!-- TEAM OVERVIEW -->
+  <div class="card" id="personSummaryCard" style="display:none">
+    <div class="card-hd"><div class="card-title">Team Overview</div></div>
+    <div class="card-body">
+      <div class="person-summary-grid" id="personSummaryGrid"></div>
+    </div>
+  </div>
+
+  <footer>WorkPlan Pro &nbsp;·&nbsp; <span>Daily Schedule Manager</span> &nbsp;·&nbsp; Sync to Google Sheets</footer>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+let tasks        = JSON.parse(localStorage.getItem('wp3_tasks')  || '[]');
+let people       = JSON.parse(localStorage.getItem('wp3_people') || '[]');
+let scriptUrl    = localStorage.getItem('wp3_url') || '';
+let currentTab   = 'all';
+let currentFilter= '';
+let pendingId    = null;
+
+const COLORS = ['#0d1b2a','#2d6a4f','#a4262c','#5b3f8a','#1a6672','#b5600a','#1a3a6b','#6b3a2d'];
+
+// ── CLOCK ──────────────────────────────────────────────────────────────────
+function tick(){ document.getElementById('liveTime').textContent = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+tick(); setInterval(tick,1000);
+(function(){
+  const n=new Date();
+  document.getElementById('dateMain').textContent=n.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('dateSub').textContent=n.toLocaleDateString('en-IN',{weekday:'long'}).toUpperCase();
+})();
+
+// ── HELPERS ────────────────────────────────────────────────────────────────
+const fmt   = t => { const [h,m]=t.split(':').map(Number); return `${h%12||12}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`; };
+const addM  = (t,d) => { const [h,m]=t.split(':').map(Number),tot=h*60+m+parseInt(d); return `${Math.floor(tot/60)%24}:${String(tot%60).padStart(2,'0')}`; };
+const esc   = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const durL  = m => {
+  if(m<60) return m+' min';
+  if(m<1440) return m%60===0 ? (m/60)+' hr' : Math.floor(m/60)+'h '+m%60+'m';
+  if(m===1440)  return '1 Day';
+  if(m===10080) return '1 Week';
+  if(m===21600) return '15 Days';
+  if(m===43200) return '1 Month';
+  return Math.floor(m/1440)+' Days';
+};
+const nowStamp = () => {
+  const n=new Date();
+  return n.toLocaleDateString('en-IN',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+
+         n.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+};
+function hexToRgb(hex){ return {r:parseInt(hex.slice(1,3),16),g:parseInt(hex.slice(3,5),16),b:parseInt(hex.slice(5,7),16)}; }
+function getColor(name){ const p=people.find(x=>x.name===name); return p?p.color:'#999'; }
+function personBadge(name){
+  if(!name) return '<span style="font-size:11px;color:var(--text-light)">—</span>';
+  const c=getColor(name),{r,g,b}=hexToRgb(c);
+  return `<span class="person-badge" style="background:rgba(${r},${g},${b},.12);color:${c};border:1px solid rgba(${r},${g},${b},.3)"><span class="pb-dot" style="background:${c}"></span>${esc(name)}</span>`;
+}
+
+// ── PERSIST ────────────────────────────────────────────────────────────────
+function save(){
+  localStorage.setItem('wp3_tasks', JSON.stringify(tasks));
+  localStorage.setItem('wp3_people',JSON.stringify(people));
+  if(currentTab==='invoice') renderInvoice(); else render();
+  updateStats();
+  renderPeopleSummary();
+}
+
+// ── STATS ──────────────────────────────────────────────────────────────────
+function updateStats(){
+  document.getElementById('s1').textContent=tasks.length;
+  document.getElementById('s2').textContent=tasks.filter(t=>t.completed).length;
+  const m=tasks.reduce((a,t)=>a+t.duration,0);
+  document.getElementById('s3').textContent=m>=60?(m/60).toFixed(1)+'h':m+'m';
+  document.getElementById('s4').textContent=tasks.filter(t=>t.priority==='high').length;
+  document.getElementById('s5').textContent=people.length;
+  document.getElementById('entryCount').textContent=tasks.length+' '+(tasks.length===1?'ENTRY':'ENTRIES');
+}
+
+// ── PEOPLE ─────────────────────────────────────────────────────────────────
+function addPerson(){
+  const name=document.getElementById('personName').value.trim(); if(!name) return;
+  if(people.find(p=>p.name.toLowerCase()===name.toLowerCase())) return;
+  people.push({name, color:document.getElementById('personColor').value});
+  document.getElementById('personName').value='';
+  document.getElementById('personColor').value=COLORS[people.length%COLORS.length];
+  save(); renderPeople();
+}
+function removePerson(name){
+  people=people.filter(p=>p.name!==name);
+  tasks.forEach(t=>{ if(t.assignedTo===name) t.assignedTo=''; });
+  save(); renderPeople();
+}
+function renderPeople(){
+  const list=document.getElementById('peopleList');
+  list.innerHTML=people.map(p=>{
+    const {r,g,b}=hexToRgb(p.color);
+    return `<span class="person-chip" style="background:rgba(${r},${g},${b},.1);border-color:${p.color};color:${p.color}">
+      <span class="pc-dot" style="background:${p.color}"></span>${esc(p.name)}
+      <span class="pc-remove" onclick="removePerson('${esc(p.name)}')">✕</span>
+    </span>`;
+  }).join('') || '<span style="font-size:12px;color:var(--text-light)">No team members yet.</span>';
+
+  const sel=document.getElementById('assignTo');
+  const prev=sel.value;
+  sel.innerHTML='<option value="">— Unassigned —</option>'+people.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');
+  if(prev) sel.value=prev;
+
+  const fb=document.getElementById('filterBar');
+  fb.innerHTML=`<span style="font-size:11px;color:var(--text-light);font-weight:600;text-transform:uppercase;letter-spacing:.1em">Filter:</span>
+    <button class="filter-chip ${currentFilter===''?'active':''}" onclick="setFilter('')" style="${currentFilter===''?'background:var(--navy);border-color:var(--navy)':''}">All</button>`
+    +people.map(p=>{
+      const a=currentFilter===p.name;
+      return `<button class="filter-chip ${a?'active':''}" onclick="setFilter('${esc(p.name)}')"
+        style="${a?`background:${p.color};border-color:${p.color}`:''}">
+        <span class="fc-dot" style="background:${p.color}"></span>${esc(p.name)}</button>`;
+    }).join('');
+  document.getElementById('s5').textContent=people.length;
+}
+function setFilter(person){ currentFilter=person; renderPeople(); render(); }
+
+// ── PERSON SUMMARY ─────────────────────────────────────────────────────────
+function renderPeopleSummary(){
+  const card=document.getElementById('personSummaryCard');
+  if(!people.length){card.style.display='none';return;} card.style.display='';
+  document.getElementById('personSummaryGrid').innerHTML=people.map(p=>{
+    const mt=tasks.filter(t=>t.assignedTo===p.name);
+    const done=mt.filter(t=>t.completed).length;
+    const mins=mt.reduce((a,t)=>a+t.duration,0);
+    const pct=mt.length?Math.round(done/mt.length*100):0;
+    return `<div class="person-summary-card" style="border-left-color:${p.color}">
+      <div class="psc-name"><span class="psc-dot" style="background:${p.color}"></span>${esc(p.name)}</div>
+      <div class="psc-stats">
+        <div class="psc-stat"><div class="psc-sv" style="color:${p.color}">${mt.length}</div><div class="psc-sl">Tasks</div></div>
+        <div class="psc-stat"><div class="psc-sv" style="color:var(--green)">${done}</div><div class="psc-sl">Done</div></div>
+        <div class="psc-stat"><div class="psc-sv">${mt.length-done}</div><div class="psc-sl">Pending</div></div>
+        <div class="psc-stat"><div class="psc-sv">${mins>=60?(mins/60).toFixed(1)+'h':mins+'m'}</div><div class="psc-sl">Time</div></div>
+      </div>
+      <div class="psc-prog-bar"><div class="psc-prog-fill" style="width:${pct}%;background:${p.color}"></div></div>
+      <div class="psc-prog-label"><span>Completion</span><span>${pct}%</span></div>
+    </div>`;
+  }).join('');
+}
+
+// ── TABS ───────────────────────────────────────────────────────────────────
+function setTab(tab,el){
+  currentTab=tab;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('filterBar').style.display=(tab==='person')?'flex':'none';
+  if(tab==='invoice') renderInvoice(); else render();
+}
+
+// ── RENDER SCHEDULE TABLE ──────────────────────────────────────────────────
+function render(){
+  const w=document.getElementById('tableWrap');
+  let list=tasks;
+  if(currentTab==='person'&&currentFilter) list=tasks.filter(t=>t.assignedTo===currentFilter);
+  if(currentTab==='priority') list=[...tasks].sort((a,b)=>({high:0,medium:1,low:2}[a.priority]||1)-({high:0,medium:1,low:2}[b.priority]||1));
+  if(!list.length){
+    w.innerHTML=`<div class="empty-state"><div class="ei">📋</div><p>No tasks yet. Add one above.</p></div>`;
+    return;
+  }
+  w.innerHTML=`<div style="overflow-x:auto"><table class="schedule-table">
+    <thead><tr>
+      <th style="width:34px"></th>
+      <th>Start Date</th><th>Start</th><th>End</th>
+      <th>Exp. Completion Time</th><th>Task / Activity</th>
+      <th>Assigned To</th><th>Priority</th><th>Status</th>
+      <th>Assigned At</th><th>Completed At</th><th>Remarks</th>
+      <th style="width:38px"></th>
+    </tr></thead>
+    <tbody>${list.map(t=>`
+      <tr class="${t.completed?'done-row':''}">
+        <td><div class="chk ${t.completed?'on':''}" onclick="toggle(${t.id})">${t.completed?'✓':''}</div></td>
+        <td class="dc">${t.startDate||'—'}</td>
+        <td class="tc">${fmt(t.start)}</td>
+        <td class="tc" style="color:var(--text-mid)">${fmt(t.end)}</td>
+        <td class="dc">${durL(t.duration)}</td>
+        <td class="tn">${esc(t.title)}</td>
+        <td>${personBadge(t.assignedTo)}</td>
+        <td><span class="pp ${t.priority}">${t.priority[0].toUpperCase()+t.priority.slice(1)}</span></td>
+        <td><span class="sp ${t.completed?'done':'pending'}">${t.completed?'Completed':'Pending'}</span></td>
+        <td class="dc">${t.assignedAt||'—'}</td>
+        <td class="dc">${t.completedAt||'—'}</td>
+        <td>${t.remarks?`<span class="remarks-pill" title="${esc(t.remarks)}">${esc(t.remarks)}</span>`:'<span class="no-remarks">—</span>'}</td>
+        <td><button class="icon-btn" onclick="del(${t.id})">✕</button></td>
+      </tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+// ── RENDER INVOICE TAB ─────────────────────────────────────────────────────
+function renderInvoice(){
+  const w=document.getElementById('tableWrap');
+  const done=tasks.filter(t=>t.completed);
+  if(!done.length){
+    w.innerHTML=`<div class="empty-state"><div class="ei">🧾</div><p>No completed tasks yet.<br>Complete tasks to manage invoice generation here.</p></div>`;
+    return;
+  }
+  const gen=done.filter(t=>t.invoiceStatus==='generated').length;
+  w.innerHTML=`
+    <div style="display:flex;gap:16px;padding:16px 20px 0;flex-wrap:wrap">
+      <span style="font-size:12px;font-weight:600;color:var(--green)">● Generated: ${gen}</span>
+      <span style="font-size:12px;font-weight:600;color:var(--amber)">● Not Generated: ${done.length-gen}</span>
+    </div>
+    <div style="overflow-x:auto"><table class="schedule-table" style="margin-top:10px">
+    <thead><tr>
+      <th>#</th><th>Start Date</th><th>Task / Activity</th><th>Assigned To</th>
+      <th>Completed At</th><th>Remarks</th><th>Invoice Status</th>
+    </tr></thead>
+    <tbody>${done.map((t,i)=>{
+      const inv=t.invoiceStatus||'not-generated';
+      return `<tr>
+        <td class="dc">${i+1}</td>
+        <td class="dc">${t.startDate||'—'}</td>
+        <td class="tn">${esc(t.title)}</td>
+        <td>${personBadge(t.assignedTo)}</td>
+        <td class="dc">${t.completedAt||'—'}</td>
+        <td>${t.remarks?`<span class="remarks-pill" title="${esc(t.remarks)}">${esc(t.remarks)}</span>`:'<span class="no-remarks">—</span>'}</td>
+        <td>
+          <select class="inv-select ${inv}" onchange="setInv(${t.id},this.value);this.className='inv-select '+this.value">
+            <option value="not-generated" ${inv==='not-generated'?'selected':''}>Not Generated</option>
+            <option value="generated" ${inv==='generated'?'selected':''}>Generated</option>
+          </select>
+        </td>
+      </tr>`;
+    }).join('')}
+    </tbody></table></div>`;
+}
+
+// ── TASK ACTIONS ───────────────────────────────────────────────────────────
+function addTask(){
+  const title=document.getElementById('taskTitle').value.trim();
+  if(!title){document.getElementById('taskTitle').focus();return;}
+  const rawDate=document.getElementById('startDate').value;
+  const startDate=rawDate
+    ? new Date(rawDate).toLocaleDateString('en-IN',{day:'2-digit',month:'2-digit',year:'numeric'})
+    : new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const start=document.getElementById('startTime').value;
+  const dur=parseInt(document.getElementById('duration').value);
+  const pri=document.getElementById('priority').value;
+  const assignedTo=document.getElementById('assignTo').value;
+  tasks.push({
+    id:Date.now(), title, startDate, start, end:addM(start,dur), duration:dur,
+    priority:pri, completed:false, assignedTo,
+    assignedAt:nowStamp(), completedAt:'', remarks:'', invoiceStatus:'not-generated'
+  });
+  tasks.sort((a,b)=>a.start.localeCompare(b.start));
+  document.getElementById('startTime').value=addM(start,dur).padStart(5,'0');
+  document.getElementById('taskTitle').value='';
+  save();
+}
+
+function toggle(id){
+  const t=tasks.find(t=>t.id===id); if(!t) return;
+  if(!t.completed){
+    pendingId=id;
+    document.getElementById('remarksTaskName').textContent=t.title;
+    document.getElementById('remarksInput').value=t.remarks||'';
+    document.getElementById('remarksOverlay').classList.add('show');
+    setTimeout(()=>document.getElementById('remarksInput').focus(),100);
+  } else {
+    t.completed=false; t.completedAt=''; t.remarks=''; save();
+  }
+}
+function saveRemarks(){
+  const t=tasks.find(t=>t.id===pendingId); if(!t) return;
+  t.completed=true; t.completedAt=nowStamp();
+  t.remarks=document.getElementById('remarksInput').value.trim();
+  if(!t.invoiceStatus) t.invoiceStatus='not-generated';
+  pendingId=null;
+  document.getElementById('remarksOverlay').classList.remove('show');
+  save();
+}
+function cancelRemarks(){ pendingId=null; document.getElementById('remarksOverlay').classList.remove('show'); }
+function setInv(id,val){ const t=tasks.find(t=>t.id===id); if(t){t.invoiceStatus=val;save();} }
+function del(id){ tasks=tasks.filter(t=>t.id!==id); save(); }
+function clearDone(){ tasks=tasks.filter(t=>!t.completed); save(); }
+function clearAll(){ if(!tasks.length) return; if(confirm(`Remove all ${tasks.length} task(s)?`)){tasks=[];save();} }
+
+// ── STATUS BANNER ──────────────────────────────────────────────────────────
+let stT=null;
+function showStatus(msg,type='loading'){
+  const b=document.getElementById('statusBanner');
+  b.className=`status-banner show ${type}`;
+  b.innerHTML=(type==='loading'?'<div class="spinner"></div>':type==='success'?'✔':'✖')+` <span>${msg}</span>`;
+  clearTimeout(stT);
+  if(type!=='loading') stT=setTimeout(()=>b.className='status-banner',9000);
+}
+
+// ── SYNC TO GOOGLE SHEETS ──────────────────────────────────────────────────
+// fetch POST with mode:'no-cors' + Content-Type:'text/plain' is a simple
+// cross-origin request — the browser DOES send the full body and Apps Script
+// receives it via e.postData.contents.  No CORS preflight is triggered.
+function saveToSheets(){
+  if(!scriptUrl){
+    showStatus('Not connected — click the ⚙ Sheets button to add your Apps Script URL.','error');
+    return;
+  }
+  if(!tasks.length){ showStatus('No tasks to sync yet.','error'); return; }
+
+  showStatus('Syncing to Google Sheets…','loading');
+
+  const today = new Date().toLocaleDateString('en-IN');
+  const rows  = tasks.map(t => [
+    t.startDate || today,
+    fmt(t.start), fmt(t.end), durL(t.duration),
+    t.title,
+    t.priority[0].toUpperCase() + t.priority.slice(1),
+    t.completed ? 'Completed' : 'Pending',
+    t.assignedTo || 'Unassigned',
+    t.assignedAt  || '',
+    t.completedAt || '',
+    t.remarks     || '',
+    t.completed ? (t.invoiceStatus === 'generated' ? 'Generated' : 'Not Generated') : ''
+  ]);
+
+  const body = JSON.stringify({ sheetName: 'Schedule', tasks: rows, today });
+
+  fetch(scriptUrl, {
+    method : 'POST',
+    mode   : 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
+    body   : body
+  })
+  .then(() => {
+    showStatus('✔ Synced ' + tasks.length + ' task(s) — check Schedule & Dashboard in your Google Sheet.', 'success');
+  })
+  .catch(() => {
+    showStatus('✖ Network error. Check your internet connection and try again.', 'error');
+  });
+}
+
+// ── EXPORT CSV ────────────────────────────────────────────────────────────
+function exportCSV(){
+  if(!tasks.length) return;
+  const hdr='Start Date,Start Time,End Time,Exp. Completion Time,Task / Activity,Priority,Status,Assigned To,Assigned At,Completed At,Remarks,Invoice Status\n';
+  const rows=tasks.map(t=>[
+    `"${t.startDate||''}"`,`"${fmt(t.start)}"`,`"${fmt(t.end)}"`,`"${durL(t.duration)}"`,
+    `"${t.title.replace(/"/g,'""')}"`,`"${t.priority}"`,
+    `"${t.completed?'Completed':'Pending'}"`,`"${(t.assignedTo||'').replace(/"/g,'""')}"`,
+    `"${t.assignedAt||''}"`,`"${t.completedAt||''}"`,
+    `"${(t.remarks||'').replace(/"/g,'""')}"`,
+    `"${t.completed?(t.invoiceStatus==='generated'?'Generated':'Not Generated'):''}"`
+  ].join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([hdr+rows],{type:'text/csv'}));
+  a.download=`workplan-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ── SHEETS MODAL ───────────────────────────────────────────────────────────
+function openSheetsModal(){
+  document.getElementById('scriptUrlInput').value=scriptUrl;
+  document.getElementById('urlMsg').innerHTML=scriptUrl?'<span style="color:var(--green);font-weight:600">✔ URL saved</span>':'';
+  document.getElementById('sheetsOverlay').classList.add('show');
+}
+function closeSheetsModal(){ document.getElementById('sheetsOverlay').classList.remove('show'); }
+function connectSheets(){
+  const val=document.getElementById('scriptUrlInput').value.trim();
+  if(!val){ document.getElementById('urlMsg').innerHTML='<span style="color:var(--red)">Enter a URL first.</span>'; return; }
+  if(!val.includes('script.google.com')){ document.getElementById('urlMsg').innerHTML='<span style="color:var(--red)">Must be a script.google.com URL.</span>'; return; }
+  scriptUrl=val;
+  localStorage.setItem('wp3_url',scriptUrl);
+  updateSyncDot();
+  document.getElementById('urlMsg').innerHTML='<span style="color:var(--green);font-weight:600">✔ Connected! Use "Sync to Google Sheets" button to push data.</span>';
+}
+function toggleScript(){
+  const blk=document.getElementById('scriptBlock');
+  const btn=document.getElementById('scriptToggleBtn');
+  const show=blk.style.display==='none';
+  blk.style.display=show?'':'none';
+  btn.textContent=show?'▼ Hide Apps Script Code':'▶ Show Apps Script Code';
+}
+function copyScript(){
+  const code=document.getElementById('scriptCode').textContent;
+  const btn=document.getElementById('copyBtn');
+  navigator.clipboard.writeText(code).then(()=>{
+    btn.textContent='Copied!'; btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},2500);
+  });
+}
+function updateSyncDot(){
+  const dot=document.getElementById('syncDot');
+  const lbl=document.getElementById('syncLabel');
+  if(scriptUrl&&scriptUrl.includes('script.google.com')){
+    dot.classList.remove('off'); lbl.textContent='Sheets connected';
+  } else {
+    dot.classList.add('off'); lbl.textContent='Not connected';
+  }
+}
+
+// Close modals on overlay click
+document.getElementById('sheetsOverlay').addEventListener('click',function(e){ if(e.target===this) closeSheetsModal(); });
+document.getElementById('remarksOverlay').addEventListener('click',function(e){ if(e.target===this) cancelRemarks(); });
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('taskTitle').addEventListener('keydown',e=>{ if(e.key==='Enter') addTask(); });
+  document.getElementById('personName').addEventListener('keydown',e=>{ if(e.key==='Enter') addPerson(); });
+  document.getElementById('startDate').value=new Date().toISOString().slice(0,10);
+  document.getElementById('personColor').value=COLORS[0];
+});
+
+renderPeople();
+renderPeopleSummary();
+updateSyncDot();
+render();
+updateStats();
+</script>
+</body>
+</html>
